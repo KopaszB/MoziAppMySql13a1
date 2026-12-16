@@ -28,11 +28,39 @@ namespace MoziAppMySql13a1
         public MainWindow()
         {
             InitializeComponent();
+            mezokAlaphelyzetbe();
+        }
+
+        private void mezokAlaphelyzetbe()
+        {
+            tbx_cim.Text = "";
+            tbx_hossz.Text = "";
             cbx_korhatar.ItemsSource = korhatar;
             cbx_korhatar.SelectedIndex = 0;
             mufajfeltolt();
             cbx_mufaj.ItemsSource = mufajok;
             cbx_mufaj.SelectedIndex = 0;
+            Betoltes();
+            rbn_osszes.IsChecked = true;
+        }
+
+        private void Betoltes()
+        {
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                try
+                {
+                    string sqlBetolt = "SELECT * FROM filmek;";
+                    MySqlDataAdapter adapter = new MySqlDataAdapter(sqlBetolt,conn);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    dg_filmek.ItemsSource = dt.DefaultView;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message + " Hiba az adatalérés során!");
+                }
+            }
         }
 
         private void mufajfeltolt()
@@ -76,7 +104,7 @@ namespace MoziAppMySql13a1
 
         private void btn_frissites_Click(object sender, RoutedEventArgs e)
         {
-
+            mezokAlaphelyzetbe();
         }
 
         private void rbn_osszes_Checked(object sender, RoutedEventArgs e)
@@ -86,7 +114,15 @@ namespace MoziAppMySql13a1
 
         private void dg_filmek_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
+            if (dg_filmek.SelectedItem==null)
+            {
+                return;
+            }
+            DataRowView drv = dg_filmek.SelectedItem as DataRowView;
+            tbx_cim.Text = drv["cim"].ToString();
+            tbx_hossz.Text = drv["hossz"].ToString();
+            cbx_korhatar.SelectedItem = drv["korhatar"].ToString();
+            cbx_mufaj.SelectedItem = drv["mufaj"].ToString();
         }
     }
 }
